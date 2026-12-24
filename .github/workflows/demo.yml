@@ -25,6 +25,6 @@ jobs:
       - run: npm run build -- --base-href ./
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/cahier-de-dettes/browser
+          path: dist/cahier-gestion-dettes/browser
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -1,8 +1,8 @@
-# Cahier de dettes
+# Cahier de gestion des dettes
 
 Dans beaucoup de boutiques de quartier au Sénégal, les clients prennent à crédit et le commerçant note tout dans un cahier. Cette application reprend ce cahier : qui doit combien, depuis quand, et ce qui a déjà été versé.
 
-**[Essayer la démo](https://issa-diagne.github.io/cahier-de-dettes/)**
+**[Essayer la démo](https://issa-diagne.github.io/cahier-gestion-dettes/)**
 
 ![Le bilan : montant à recouvrer, retards et derniers versements](docs/bilan.jpg)
 

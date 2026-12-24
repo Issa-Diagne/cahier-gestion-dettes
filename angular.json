@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "cahier-de-dettes": {
+    "cahier-gestion-dettes": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -56,10 +56,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "cahier-de-dettes:build:production"
+              "buildTarget": "cahier-gestion-dettes:build:production"
             },
             "development": {
-              "buildTarget": "cahier-de-dettes:build:development"
+              "buildTarget": "cahier-gestion-dettes:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -69,7 +69,7 @@
           "options": {
             "tsConfig": "tsconfig.spec.json",
             "runner": "vitest",
-            "buildTarget": "cahier-de-dettes:build:development",
+            "buildTarget": "cahier-gestion-dettes:build:development",
             "watch": false,
             "providersFile": "src/test-providers.ts"
           }
