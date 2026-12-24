@@ -1,2 +1,144 @@
-/* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
+
+/* Les couleurs du cahier d'écolier : encre bleue, lignes pâles, marge rouge. */
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --color-encre: #1f2f7a;
+  --color-texte: #1c2340;
+  --color-gris: #5a6180;
+  --color-ligne: #cbd5ef;
+  --color-page: #ffffff;
+  --color-fond: #eef2fb;
+  --color-marge: #c42a45;
+  --color-regle: #17694a;
+}
+
+@layer base {
+  body {
+    background: var(--color-fond);
+    color: var(--color-texte);
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled), select, summary { cursor: pointer; }
+
+  :focus-visible {
+    outline: 3px solid #f0a92e;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .titre {
+    font-family: "Bricolage Grotesque Variable", var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+
+  .evitement {
+    position: absolute;
+    left: -999px;
+    &:focus { left: 1rem; top: 0.5rem; z-index: 10; background: white; padding: 0.5rem 1rem; }
+  }
+
+  .onglet {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-bottom: 3px solid transparent;
+    color: rgb(255 255 255 / 0.85);
+    font-weight: 600;
+    &:hover { color: white; }
+    &.actif { color: white; border-color: #ff8a9b; }
+  }
+
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1.5px solid var(--color-encre);
+    border-radius: 0.5rem;
+    background: var(--color-page);
+    color: var(--color-encre);
+    font-weight: 650;
+    &:hover { background: var(--color-fond); }
+    &.plein { background: var(--color-encre); color: white; &:hover { background: #172461; } }
+    &.danger { border-color: var(--color-marge); background: var(--color-marge); color: white; &:hover { background: #a11f37; } }
+  }
+
+  .lien {
+    padding-block: 0.3rem;
+    color: var(--color-encre);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-ligne);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    &:hover { text-decoration-color: currentColor; }
+    &.rouge { color: var(--color-marge); }
+    &:is(button) { min-height: 2.75rem; }
+  }
+
+  .champ {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1.5px solid #8791b5;
+    border-radius: 0.5rem;
+    background: white;
+    font-size: 1rem;
+    &::placeholder { color: #737b9c; }
+    &[aria-invalid="true"] { border-color: var(--color-marge); }
+  }
+
+  /* La page : une marge rouge à gauche, une ligne sous chaque écriture. */
+  .page {
+    position: relative;
+    border: 1px solid var(--color-ligne);
+    border-radius: 0.5rem;
+    background: var(--color-page);
+    --marge: 5.25rem;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 var(--marge);
+      width: 1.5px;
+      background: #f0a3b0;
+      pointer-events: none;
+    }
+    @media (min-width: 40rem) { --marge: 8rem; }
+  }
+
+  .ecriture {
+    display: grid;
+    grid-template-columns: var(--marge) 1fr;
+    border-bottom: 1px solid var(--color-ligne);
+    &:last-child { border-bottom: 0; }
+    > :first-child { padding: 1rem 0.5rem 1rem 0.75rem; color: var(--color-gris); font-size: 0.875rem; }
+    > :last-child { min-width: 0; padding: 0.9rem 1rem 0.9rem 0.9rem; }
+    @media (min-width: 40rem) {
+      > :first-child { padding-left: 1.25rem; }
+      > :last-child { padding-inline: 1.25rem; }
+    }
+  }
+
+  /* Dette réglée : barrée d'un trait de stylo, comme dans le vrai cahier. */
+  .barre {
+    text-decoration: line-through 2px var(--color-regle);
+    color: var(--color-gris);
+  }
+
+  dialog {
+    width: min(30rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    color: inherit;
+    &::backdrop { background: rgb(18 25 60 / 0.55); }
+  }
+}

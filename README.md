@@ -1,59 +1,49 @@
-# ExamenAngular
+# Cahier de dettes
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.0.
+Dans beaucoup de boutiques de quartier au Sénégal, les clients prennent à crédit et le commerçant note tout dans un cahier. Cette application reprend ce cahier : qui doit combien, depuis quand, et ce qui a déjà été versé.
 
-## Development server
+**[Essayer la démo](https://issa-diagne.github.io/cahier-de-dettes/)**
 
-To start a local development server, run:
+![Le bilan : montant à recouvrer, retards et derniers versements](docs/bilan.jpg)
 
-```bash
-ng serve
-```
+![Le compte d'un client : ses dettes, ses versements, et une dette soldée barrée](docs/compte.jpg)
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Ce qu'elle fait
 
-## Code scaffolding
+- **Clients** : ajouter, modifier, supprimer, chercher par nom, téléphone ou adresse.
+- **Dettes** : noter un achat à crédit avec une échéance, filtrer les dettes à payer, en retard ou soldées.
+- **Versements** : encaisser en plusieurs fois, sans jamais dépasser le reste à payer.
+- **Bilan** : total à recouvrer, retards et encaissements des 30 derniers jours.
+- **Deux profils** : le gérant gère tout ; le vendeur note les dettes et encaisse, sans accès au bilan ni aux suppressions.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## La lancer
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Il faut Node 20.19, 22.12 ou 24 et plus.
 
 ```bash
-ng generate --help
+npm ci
+npm start      # http://localhost:4200
+npm test
+npm run build
 ```
 
-## Building
+L'application s'ouvre avec des clients inventés.
 
-To build the project run:
+## Choix techniques
 
-```bash
-ng build
-```
+Angular 20 (composants autonomes, signals, formulaires réactifs), TypeScript strict, Tailwind CSS 4, Vitest.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+- **Le reste à payer n'est jamais enregistré.** Il est calculé à partir des versements (`src/app/services/calculs.ts`), donc les montants ne peuvent pas se contredire.
+- **Les règles sont dans le service, pas seulement dans les formulaires.** `CahierService` refuse un versement trop élevé ou une suppression par le vendeur, quel que soit l'écran.
+- **Montants entiers**, car le franc CFA n'a pas de centimes.
 
-## Running unit tests
+## Limites
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+- Les données restent dans le navigateur (`localStorage`). Il n'y a pas de serveur, donc pas de partage entre deux appareils.
+- Le choix du profil organise le travail, mais ce n'est pas une sécurité : il n'y a pas de mot de passe. Une vraie connexion demanderait un serveur.
 
-```bash
-ng test
-```
+## Origine
 
-## Running end-to-end tests
+Ce projet a commencé en juin 2025 comme examen d'Angular pendant ma licence en génie logiciel. Je l'ai repris en décembre 2026 : calculs, écrans, rôles et tests ont été refaits.
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Issa Diagne, [issadiagne.dev](https://issadiagne.dev)

@@ -1,7 +1,8 @@
-// client.model.ts
 export interface Client {
-  id?: number;
+  id: string;
   nom: string;
   telephone: string;
   adresse: string;
 }
+
+export type ClientSaisi = Omit<Client, 'id'>;

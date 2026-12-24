@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "examen_angular": {
+    "cahier-de-dettes": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -56,40 +56,28 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "examen_angular:build:production"
+              "buildTarget": "cahier-de-dettes:build:production"
             },
             "development": {
-              "buildTarget": "examen_angular:build:development"
+              "buildTarget": "cahier-de-dettes:build:development"
             }
           },
           "defaultConfiguration": "development"
         },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n"
-        },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ],
             "tsConfig": "tsconfig.spec.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
-            "styles": [
-              "src/styles.css"
-            ]
+            "runner": "vitest",
+            "buildTarget": "cahier-de-dettes:build:development",
+            "watch": false,
+            "providersFile": "src/test-providers.ts"
           }
         }
       }
     }
   },
   "cli": {
-    "analytics": "3322d6a4-27ea-4e3d-9a20-aed4d221f405"
+    "analytics": false
   }
 }

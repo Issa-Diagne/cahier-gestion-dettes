@@ -1,0 +1,116 @@
+<a class="lien inline-flex items-center" routerLink="/clients">Tous les clients</a>
+
+@if (compte(); as compte) {
+  <div class="mt-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+    <div class="min-w-0">
+      <h1 class="titre text-4xl font-bold break-words">{{ compte.client.nom }}</h1>
+      <p class="mt-1 text-gris">
+        <a class="lien" [href]="'tel:' + compte.client.telephone.replaceAll(' ', '')">{{ compte.client.telephone }}</a>
+        @if (compte.client.adresse) {
+          <span class="ml-3">{{ compte.client.adresse }}</span>
+        }
+      </p>
+    </div>
+    <p>
+      @if (compte.reste) {
+        <span class="block text-gris">Reste à payer</span>
+        <strong class="titre text-4xl" [class]="compte.enRetard ? 'text-marge' : 'text-encre'">{{ compte.reste | francs }}</strong>
+      } @else {
+        <strong class="titre text-2xl text-regle">Rien à payer</strong>
+      }
+    </p>
+  </div>
+
+  <div class="my-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+    <button type="button" class="bouton plein" (click)="fenetre.set({ type: 'dette' })">Noter une dette</button>
+    @if (session.peut('gererClients')) {
+      <button type="button" class="lien" (click)="fenetre.set({ type: 'modifier' })">Modifier le client</button>
+    }
+    @if (session.peut('supprimer')) {
+      <button type="button" class="lien rouge" (click)="supprimerClient(compte.client.nom)">Supprimer le client</button>
+    }
+  </div>
+
+  @if (compte.dettes.length) {
+    <ul class="page" aria-label="Dettes du client">
+      @for (dette of compte.dettes; track dette.id) {
+        <li class="ecriture">
+          <span>{{ dette.date | jour }}</span>
+          <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2 class="text-lg font-semibold" [class.barre]="dette.statut === 'soldee'">{{ dette.motif }}</h2>
+              <strong class="text-lg">{{ dette.montant | francs }}</strong>
+            </div>
+            <p>
+              <app-statut [dette]="dette" />
+              @if (dette.echeance && dette.statut !== 'soldee') {
+                <span class="text-gris"> · échéance le {{ dette.echeance | jour }}</span>
+              }
+            </p>
+
+            @if (dette.paiements.length) {
+              <ul class="mt-3 border-t border-ligne">
+                @for (paiement of dette.paiements; track paiement.id) {
+                  <li class="flex flex-wrap items-center justify-between gap-x-6 border-b border-ligne py-1.5">
+                    <span class="text-gris">Versé le {{ paiement.date | jour }}</span>
+                    <span class="ml-auto font-semibold text-regle">{{ paiement.montant | francs }}</span>
+                    @if (session.peut('supprimer')) {
+                      <button type="button" class="lien rouge text-sm" (click)="supprimerPaiement(paiement)">
+                        Supprimer<span class="sr-only"> le versement du {{ paiement.date | jour }}</span>
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+
+            <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+              @if (dette.reste) {
+                <button type="button" class="bouton" (click)="fenetre.set({ type: 'paiement', dette })">
+                  Encaisser<span class="sr-only"> pour {{ dette.motif }}</span>
+                </button>
+                @if (dette.paye) {
+                  <span>Reste <strong>{{ dette.reste | francs }}</strong></span>
+                }
+              }
+              @if (session.peut('supprimer')) {
+                <button type="button" class="lien rouge ml-auto text-sm" (click)="supprimerDette(dette)">
+                  Supprimer la dette<span class="sr-only"> {{ dette.motif }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>Aucune dette notée pour ce client.</p>
+  }
+
+  @if (fenetre(); as ouverte) {
+    @switch (ouverte.type) {
+      @case ('dette') {
+        <app-fenetre titre="Noter une dette" (ferme)="fenetre.set(null)">
+          <app-dette-form (enregistre)="noter($event)" (annule)="fenetre.set(null)" />
+        </app-fenetre>
+      }
+      @case ('modifier') {
+        <app-fenetre titre="Modifier le client" (ferme)="fenetre.set(null)">
+          <app-client-form [client]="compte.client" (enregistre)="modifier($event)" (annule)="fenetre.set(null)" />
+        </app-fenetre>
+      }
+      @case ('paiement') {
+        <app-fenetre titre="Encaisser un versement" (ferme)="fenetre.set(null)">
+          <app-paiement-form [dette]="ouverte.dette" (enregistre)="encaisser(ouverte.dette, $event)" (annule)="fenetre.set(null)" />
+        </app-fenetre>
+      }
+      @case ('supprimer') {
+        <app-confirmation [titre]="ouverte.titre" [message]="ouverte.message" action="Supprimer"
+          (confirme)="ouverte.faire()" (annule)="fenetre.set(null)" />
+      }
+    }
+  }
+} @else {
+  <h1 class="titre mt-2 text-4xl font-bold">Client introuvable</h1>
+  <p class="mt-2">Il a peut-être été supprimé du cahier.</p>
+}

@@ -1,0 +1,67 @@
+<h1 class="titre text-lg font-semibold text-gris">On vous doit</h1>
+<p class="titre text-5xl font-bold text-encre sm:text-7xl">{{ aRecouvrer() | francs }}</p>
+<p class="mt-3 max-w-[60ch] text-lg">
+  @if (debiteurs().length) {
+    {{ debiteurs().length }} {{ debiteurs().length > 1 ? 'clients ont' : 'client a' }} une dette ouverte.
+  } @else {
+    Toutes les dettes sont réglées.
+  }
+  Vous avez encaissé <strong>{{ encaisse() | francs }}</strong> sur les 30 derniers jours.
+</p>
+
+<section class="mt-10" aria-labelledby="retards">
+  <h2 id="retards" class="titre mb-3 text-2xl font-bold">
+    @if (enRetard().length) {
+      En retard : <span class="text-marge">{{ montantEnRetard() | francs }}</span>
+    } @else {
+      Aucun retard
+    }
+  </h2>
+  @if (enRetard().length) {
+    <ul class="page">
+      @for (dette of enRetard(); track dette.id) {
+        <li class="ecriture">
+          <span>{{ dette.echeance! | jour }}</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6">
+            <a class="lien" [routerLink]="['/clients', dette.clientId]">{{ dette.client.nom }}</a>
+            <strong>{{ dette.reste | francs }}</strong>
+            <span class="w-full text-gris">{{ dette.motif }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>Les échéances dépassées apparaîtront ici.</p>
+  }
+</section>
+
+<section class="mt-10" aria-labelledby="versements">
+  <h2 id="versements" class="titre mb-3 text-2xl font-bold">Derniers versements</h2>
+  @if (derniers().length) {
+    <ul class="page">
+      @for (versement of derniers(); track versement.id) {
+        <li class="ecriture">
+          <span>{{ versement.date | jour }}</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6">
+            <a class="lien" [routerLink]="['/clients', versement.dette.clientId]">{{ versement.dette.client.nom }}</a>
+            <strong class="text-regle">{{ versement.montant | francs }}</strong>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>Aucun versement pour le moment.</p>
+  }
+</section>
+
+<button type="button" class="lien mt-10" (click)="confirmer.set(true)">Remettre les données de démonstration</button>
+
+@if (confirmer()) {
+  <app-confirmation
+    titre="Remettre les données de démonstration ?"
+    message="Vos clients, dettes et versements actuels seront effacés. Cette action est définitive."
+    action="Tout remplacer"
+    (confirme)="reinitialiser()"
+    (annule)="confirmer.set(false)"
+  />
+}

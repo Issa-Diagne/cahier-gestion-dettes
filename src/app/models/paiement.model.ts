@@ -1,7 +1,8 @@
-// paiement.model.ts
 export interface Paiement {
-  id?: number;
-  detteId: number;
+  id: string;
+  detteId: string;
   montant: number;
   date: string;
 }
+
+export type PaiementSaisi = Omit<Paiement, 'id' | 'detteId'>;

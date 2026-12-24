@@ -1,38 +1,34 @@
-// app.routes.ts
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { reserveA } from './guards/role.guard';
+import { SessionService } from './services/session.service';
 
 export const routes: Routes = [
-  { path: '', redirectTo: '/clients', pathMatch: 'full' },
-  { 
-    path: 'clients', 
-    loadComponent: () => import('./components/client-list/client-list.component').then(m => m.ClientListComponent)
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: () => (inject(SessionService).peut('voirBilan') ? '/bilan' : '/clients'),
   },
-  { 
-    path: 'clients/:id', 
-    loadComponent: () => import('./components/client-details/client-details.component').then(m => m.ClientDetailsComponent)
+  {
+    path: 'bilan',
+    title: 'Bilan · Cahier de dettes',
+    canActivate: [reserveA('voirBilan')],
+    loadComponent: () => import('./pages/bilan/bilan.component').then((m) => m.BilanComponent),
   },
-  { 
-    path: 'clients/:id/add-dette', 
-    loadComponent: () => import('./components/add-dette/add-dette.component').then(m => m.AddDetteComponent)
+  {
+    path: 'clients',
+    title: 'Clients · Cahier de dettes',
+    loadComponent: () => import('./pages/clients/clients.component').then((m) => m.ClientsComponent),
   },
-  { 
-    path: 'clients/:id/dettes', 
-    loadComponent: () => import('./components/dette-list/dette-list.component').then(m => m.DetteListComponent)
+  {
+    path: 'clients/:id',
+    title: 'Compte client · Cahier de dettes',
+    loadComponent: () => import('./pages/compte/compte.component').then((m) => m.CompteComponent),
   },
-  { 
-    path: 'dettes/:id/add-paiement', 
-    loadComponent: () => import('./components/add-paiement/add-paiement.component').then(m => m.AddPaiementComponent)
+  {
+    path: 'dettes',
+    title: 'Dettes · Cahier de dettes',
+    loadComponent: () => import('./pages/dettes/dettes.component').then((m) => m.DettesComponent),
   },
-  { 
-    path: 'dettes/:id/paiements', 
-    loadComponent: () => import('./components/paiement-list/paiement-list.component').then(m => m.PaiementListComponent)
-  },
-  { path: '**', redirectTo: '/clients' },
-  { 
-  path: 'clients/:id/dettes', 
-  loadComponent: () => import('./components/dette-list/dette-list.component').then(m => m.DetteListComponent)
-}
-
-
-
+  { path: '**', redirectTo: '' },
 ];

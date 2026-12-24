@@ -1,0 +1,37 @@
+<h1 class="titre mb-6 text-4xl font-bold">Dettes</h1>
+
+<div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filtrer les dettes">
+  @for (choix of filtres(); track choix.cle) {
+    <button type="button" class="bouton" [class.plein]="filtre() === choix.cle"
+      [attr.aria-pressed]="filtre() === choix.cle" (click)="filtre.set(choix.cle)">
+      {{ choix.libelle }} ({{ choix.nombre }})
+    </button>
+  }
+</div>
+
+<p class="mb-4 text-gris" role="status">Reste à payer sur cette liste : <strong class="text-texte">{{ reste() | francs }}</strong></p>
+
+@if (dettes().length) {
+  <ul class="page">
+    @for (dette of dettes(); track dette.id) {
+      <li class="ecriture">
+        <span>{{ dette.date | jour }}</span>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <a class="lien" [routerLink]="['/clients', dette.clientId]">{{ dette.client.nom }}</a>
+          <strong class="text-lg">{{ (dette.reste || dette.montant) | francs }}</strong>
+          <p class="w-full">
+            <span [class.barre]="dette.statut === 'soldee'">{{ dette.motif }}</span>
+          </p>
+          <p class="w-full text-gris">
+            <app-statut [dette]="dette" />
+            @if (dette.paye && dette.reste) {
+              · {{ dette.paye | francs }} déjà versés sur {{ dette.montant | francs }}
+            }
+          </p>
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <p>Aucune dette dans cette liste.</p>
+}
